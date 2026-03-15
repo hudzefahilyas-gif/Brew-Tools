@@ -1,0 +1,908 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpaceKafe Brewing Assistant</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'DM Sans', sans-serif; }
+    .mono { font-family: 'Space Mono', monospace; }
+    
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 3px;
+      background: #e7e5e4;
+    }
+    
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #78716c;
+      cursor: pointer;
+      border: 3px solid #fafaf9;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #78716c;
+      cursor: pointer;
+      border: 3px solid #fafaf9;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    
+    .method-btn.active {
+      background: #78716c;
+      color: #fafaf9;
+      border-color: #78716c;
+    }
+    
+    .roast-btn.active {
+      background: #78716c;
+      color: #fafaf9;
+      border-color: #78716c;
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.4s ease-out;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .pour-step {
+      position: relative;
+      padding-left: 2rem;
+    }
+    
+    .pour-step::before {
+      content: '';
+      position: absolute;
+      left: 0.5rem;
+      top: 1.75rem;
+      bottom: -0.75rem;
+      width: 2px;
+      background: linear-gradient(to bottom, #d6d3d1, transparent);
+    }
+    
+    .pour-step:last-child::before {
+      display: none;
+    }
+    
+    .pour-dot {
+      position: absolute;
+      left: 0;
+      top: 0.35rem;
+      width: 1.25rem;
+      height: 1.25rem;
+      border-radius: 50%;
+      background: #78716c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 0.65rem;
+      font-weight: 600;
+    }
+
+    .category-filter-btn.active {
+      background: #292524;
+      color: #fafaf9;
+      border-color: #292524;
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full bg-stone-50 text-stone-800 overflow-auto">
+  <div class="min-h-full w-full">
+   <!-- Header -->
+   <header class="bg-white border-b border-stone-200 sticky top-0 z-10">
+    <div class="max-w-4xl mx-auto px-4 py-4">
+     <div class="flex items-center gap-3">
+      <div class="w-10 h-10 bg-stone-700 rounded-xl flex items-center justify-center">
+       <svg class="w-6 h-6 text-stone-100" fill="currentColor" viewbox="0 0 24 24">
+        <path d="M2 21V19H20V21H2ZM20 8V5H22V8C22 9.06087 21.5786 10.0783 20.8284 10.8284C20.0783 11.5786 19.0609 12 18 12H17.83C17.42 13.17 16.74 14.21 15.86 15.06C14.73 16.19 13.29 16.92 11.72 17.15C10.72 17.29 9.71 17.28 8.72 17.12C7.14 16.86 5.69 16.11 4.57 14.99C3.95 14.37 3.46 13.65 3.1 12.85C2.74 12.05 2.53 11.2 2.47 10.32C2.3 7.89 3.17 5.56 4.86 3.87C5.71 3.02 6.74 2.33 7.87 1.85C9 1.36 10.22 1.1 11.46 1.07C12.7 1.05 13.93 1.28 15.08 1.74C16.22 2.19 17.27 2.87 18.14 3.73L20 5.59V8H18V6.41L16.73 5.14C16.01 4.42 15.14 3.86 14.18 3.5C13.22 3.14 12.2 2.99 11.18 3.05C10.16 3.11 9.17 3.38 8.27 3.84C7.37 4.3 6.58 4.94 5.96 5.72C5.34 6.5 4.89 7.39 4.66 8.35C4.42 9.31 4.39 10.31 4.57 11.28C4.75 12.26 5.13 13.18 5.7 14C6.26 14.81 6.99 15.5 7.83 16.01C8.68 16.52 9.62 16.84 10.59 16.95C11.57 17.06 12.56 16.96 13.49 16.65C14.42 16.35 15.28 15.86 16 15.21C16.72 14.57 17.28 13.78 17.66 12.9C17.82 12.53 17.93 12.15 18 11.76V10H18C18.5304 10 19.0391 9.78929 19.4142 9.41421C19.7893 9.03914 20 8.53043 20 8Z" />
+       </svg>
+      </div>
+      <div>
+       <h1 id="app-title" class="text-lg font-bold text-stone-800 leading-tight">SpaceKafe</h1>
+       <p id="tagline" class="text-xs text-stone-500 font-medium">Brewing Assistant</p>
+      </div>
+     </div>
+    </div><!-- Navigation Tabs -->
+    <nav class="flex gap-0 border-b border-stone-200">
+     <button id="tab-brew" class="tab-btn active px-4 py-3 text-sm font-medium text-stone-600 border-b-2 border-stone-800 transition-colors" data-tab="brew"> Brew Tools </button> <button id="tab-gear" class="tab-btn px-4 py-3 text-sm font-medium text-stone-400 border-b-2 border-transparent hover:text-stone-600 transition-colors" data-tab="gear"> Coffee Gear </button>
+    </nav>
+   </header>
+   <main class="max-w-4xl mx-auto px-4 py-6 space-y-6">
+    <!-- Brew Tools Tab -->
+    <div id="brew-tab" class="tab-content">
+     <!-- Method Selection -->
+     <section class="bg-white rounded-2xl p-5 shadow-sm border border-stone-100">
+      <h2 class="text-sm font-semibold text-stone-600 uppercase tracking-wider mb-4 flex items-center gap-2"><span class="w-6 h-6 bg-stone-100 rounded-lg flex items-center justify-center text-stone-500 text-xs">1</span> Metode Seduh</h2>
+      <div class="grid grid-cols-3 sm:grid-cols-5 gap-2" id="method-buttons">
+       <button class="method-btn active px-3 py-3 rounded-xl border-2 border-stone-200 text-sm font-medium transition-all hover:border-stone-400" data-method="v60"> <span class="text-xs">V60</span> </button> <button class="method-btn px-3 py-3 rounded-xl border-2 border-stone-200 text-sm font-medium transition-all hover:border-stone-400" data-method="kalita"> <span class="text-xs">Kalita</span> </button> <button class="method-btn px-3 py-3 rounded-xl border-2 border-stone-200 text-sm font-medium transition-all hover:border-stone-400" data-method="tubruk"> <span class="text-xs">Tubruk</span> </button> <button class="method-btn px-3 py-3 rounded-xl border-2 border-stone-200 text-sm font-medium transition-all hover:border-stone-400" data-method="frenchpress"> <span class="text-xs">French Press</span> </button> <button class="method-btn px-3 py-3 rounded-xl border-2 border-stone-200 text-sm font-medium transition-all hover:border-stone-400" data-method="aeropress"> <span class="text-xs">Aeropress</span> </button>
+      </div>
+     </section><!-- Dose & Ratio -->
+     <section class="bg-white rounded-2xl p-5 shadow-sm border border-stone-100">
+      <h2 class="text-sm font-semibold text-stone-600 uppercase tracking-wider mb-4 flex items-center gap-2"><span class="w-6 h-6 bg-stone-100 rounded-lg flex items-center justify-center text-stone-500 text-xs">2</span> Dose &amp; Rasio</h2>
+      <div class="space-y-5">
+       <!-- Dose -->
+       <div>
+        <div class="flex justify-between items-center mb-2">
+         <label class="text-sm font-medium text-stone-700">Dose Kopi</label>
+         <div class="flex items-center gap-1 bg-stone-100 rounded-lg px-3 py-1">
+          <span id="dose-value" class="mono text-lg font-bold text-stone-800">15</span> <span class="text-xs text-stone-500">gram</span>
+         </div>
+        </div><input type="range" id="dose-slider" min="10" max="30" value="15" class="w-full">
+        <div class="flex justify-between text-xs text-stone-400 mt-1">
+         <span>10g</span> <span>30g</span>
+        </div>
+       </div><!-- Ratio -->
+       <div>
+        <div class="flex justify-between items-center mb-2">
+         <label class="text-sm font-medium text-stone-700">Brew Ratio</label>
+         <div class="flex items-center gap-1 bg-stone-100 rounded-lg px-3 py-1">
+          <span class="mono text-lg font-bold text-stone-800">1:<span id="ratio-value">15</span></span>
+         </div>
+        </div><input type="range" id="ratio-slider" min="12" max="18" value="15" class="w-full">
+        <div class="flex justify-between text-xs text-stone-400 mt-1">
+         <span>1:12 (kuat)</span> <span>1:18 (ringan)</span>
+        </div>
+       </div>
+      </div>
+     </section><!-- Roast Level -->
+     <section class="bg-white rounded-2xl p-5 shadow-sm border border-stone-100">
+      <h2 class="text-sm font-semibold text-stone-600 uppercase tracking-wider mb-4 flex items-center gap-2"><span class="w-6 h-6 bg-stone-100 rounded-lg flex items-center justify-center text-stone-500 text-xs">3</span> Level Roast</h2>
+      <div class="grid grid-cols-3 gap-2" id="roast-buttons">
+       <button class="roast-btn px-4 py-3 rounded-xl border-2 border-stone-200 transition-all hover:border-stone-400" data-roast="light">
+        <div class="w-8 h-8 rounded-full bg-amber-200 mx-auto mb-2 border-2 border-amber-300"></div><span class="text-xs font-medium">Light</span> </button> <button class="roast-btn active px-4 py-3 rounded-xl border-2 border-stone-200 transition-all hover:border-stone-400" data-roast="medium">
+        <div class="w-8 h-8 rounded-full bg-amber-600 mx-auto mb-2 border-2 border-amber-700"></div><span class="text-xs font-medium">Medium</span> </button> <button class="roast-btn px-4 py-3 rounded-xl border-2 border-stone-200 transition-all hover:border-stone-400" data-roast="dark">
+        <div class="w-8 h-8 rounded-full bg-stone-800 mx-auto mb-2 border-2 border-stone-900"></div><span class="text-xs font-medium">Dark</span> </button>
+      </div>
+     </section><!-- Calculated Results -->
+     <section class="bg-gradient-to-br from-stone-100 to-stone-50 rounded-2xl p-5 border border-stone-200">
+      <h2 class="text-sm font-semibold text-stone-600 uppercase tracking-wider mb-4 flex items-center gap-2">
+       <svg class="w-5 h-5 text-stone-500" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+       </svg> Parameter Hasil Hitung</h2>
+      <div class="grid grid-cols-2 gap-3" id="results-grid">
+       <div class="bg-white rounded-xl p-4 border border-stone-200">
+        <div class="text-xs text-stone-500 mb-1">
+         Total Air
+        </div>
+        <div class="mono text-2xl font-bold text-stone-800"><span id="result-water">225</span><span class="text-sm font-normal">ml</span>
+        </div>
+       </div>
+       <div class="bg-white rounded-xl p-4 border border-stone-200">
+        <div class="text-xs text-stone-500 mb-1">
+         Bloom Water
+        </div>
+        <div class="mono text-2xl font-bold text-stone-800"><span id="result-bloom">45</span><span class="text-sm font-normal">ml</span>
+        </div>
+       </div>
+       <div class="bg-white rounded-xl p-4 border border-stone-200">
+        <div class="text-xs text-stone-500 mb-1">
+         Suhu Air
+        </div>
+        <div class="mono text-2xl font-bold text-stone-800"><span id="result-temp">93</span><span class="text-sm font-normal">°C</span>
+        </div>
+       </div>
+       <div class="bg-white rounded-xl p-4 border border-stone-200">
+        <div class="text-xs text-stone-500 mb-1">
+         Grind Size
+        </div>
+        <div class="text-lg font-bold text-stone-800" id="result-grind">
+         Medium-Fine
+        </div>
+       </div>
+       <div class="bg-white rounded-xl p-4 border border-stone-200 col-span-2">
+        <div class="text-xs text-stone-500 mb-1">
+         Estimasi Brew Time
+        </div>
+        <div class="mono text-2xl font-bold text-stone-800" id="result-time">
+         2:30 - 3:00
+        </div>
+       </div>
+      </div>
+     </section><!-- Pouring Schedule -->
+     <section class="bg-white rounded-2xl p-5 shadow-sm border border-stone-100">
+      <h2 class="text-sm font-semibold text-stone-600 uppercase tracking-wider mb-4 flex items-center gap-2">
+       <svg class="w-5 h-5 text-stone-500" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+       </svg> Pouring Schedule</h2>
+      <div id="pouring-schedule" class="space-y-3">
+       <!-- Dynamically generated -->
+      </div>
+     </section><!-- Recipe Card -->
+     <section class="bg-gradient-to-br from-stone-800 to-stone-900 rounded-2xl p-6 text-white shadow-lg">
+      <div class="flex items-center gap-2 mb-4">
+       <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewbox="0 0 24 24">
+        <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" />
+       </svg>
+       <h2 id="recipe-section-title" class="text-sm font-semibold text-amber-400 uppercase tracking-wider">Rekomendasi Brew dari SpaceKafe</h2>
+      </div>
+      <div class="bg-stone-700/50 rounded-xl p-4 mb-4">
+       <div class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+        <div class="flex justify-between">
+         <span class="text-stone-400">Metode</span> <span id="card-method" class="font-semibold text-white">V60</span>
+        </div>
+        <div class="flex justify-between">
+         <span class="text-stone-400">Dose</span> <span id="card-dose" class="font-semibold text-white mono">15g</span>
+        </div>
+        <div class="flex justify-between">
+         <span class="text-stone-400">Rasio</span> <span id="card-ratio" class="font-semibold text-white mono">1:15</span>
+        </div>
+        <div class="flex justify-between">
+         <span class="text-stone-400">Total Air</span> <span id="card-water" class="font-semibold text-white mono">225ml</span>
+        </div>
+        <div class="flex justify-between">
+         <span class="text-stone-400">Grind</span> <span id="card-grind" class="font-semibold text-white">Medium-Fine</span>
+        </div>
+        <div class="flex justify-between">
+         <span class="text-stone-400">Suhu</span> <span id="card-temp" class="font-semibold text-white mono">93°C</span>
+        </div>
+        <div class="flex justify-between">
+         <span class="text-stone-400">Bloom</span> <span id="card-bloom" class="font-semibold text-white mono">45ml</span>
+        </div>
+        <div class="flex justify-between">
+         <span class="text-stone-400">Brew Time</span> <span id="card-time" class="font-semibold text-white mono">2:30-3:00</span>
+        </div>
+       </div>
+      </div>
+      <div class="text-center">
+       <p class="text-xs text-stone-400">Selamat menyeduh! Nikmati kopimu.</p>
+      </div>
+     </section>
+    </div><!-- Coffee Gear Tab -->
+    <div id="gear-tab" class="tab-content hidden space-y-6"><!-- Auto Import Section -->
+     <section class="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-5 shadow-sm border border-green-200">
+      <h3 class="text-sm font-semibold text-green-900 uppercase tracking-wider mb-4 flex items-center gap-2">
+       <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+       </svg> Auto Import Produk</h3>
+      <p class="text-xs text-green-800 mb-3">Paste beberapa link Shopee sekaligus (satu per baris), sistem akan otomatis extract data produk:</p>
+      <div class="space-y-3"><textarea id="bulk-import-textarea" placeholder="https://shopee.co.id/produk-1
+https://shopee.co.id/produk-2
+https://shopee.co.id/produk-3" class="w-full px-4 py-3 border border-green-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent font-mono" rows="4"></textarea>
+       <div class="flex gap-2"><button id="bulk-import-btn" class="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg font-medium text-sm hover:bg-green-700 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+         </svg><span id="bulk-btn-text">Import Semua</span> </button> <button id="clear-import-btn" class="px-4 py-2 bg-stone-200 text-stone-700 rounded-lg font-medium text-sm hover:bg-stone-300 transition-colors">Bersihkan</button>
+       </div>
+       <div id="bulk-import-status" class="text-xs mt-2 hidden"></div>
+      </div>
+     </section><!-- Manual Add Product Form -->
+     <section class="bg-white rounded-2xl p-5 shadow-sm border border-stone-100">
+      <h3 class="text-sm font-semibold text-stone-600 uppercase tracking-wider mb-4 flex items-center gap-2">
+       <svg class="w-5 h-5 text-stone-500" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+       </svg> Tambah Produk Manual</h3>
+      <div class="space-y-4"><input type="text" id="product-name-input" placeholder="Nama Produk" class="w-full px-4 py-2 border border-stone-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-stone-400 focus:border-transparent">
+       <div class="grid grid-cols-2 gap-3"><input type="text" id="product-price-input" placeholder="Harga (opsional)" class="px-4 py-2 border border-stone-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-stone-400 focus:border-transparent"> <select id="product-category-input" class="px-4 py-2 border border-stone-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-stone-400 focus:border-transparent"> <option value="">Pilih Kategori</option> <option value="grinder">Grinder</option> <option value="dripper">Dripper</option> <option value="kettle">Kettle</option> <option value="timbangan">Timbangan Kopi</option> <option value="filter">Filter Paper</option> <option value="server">Server Kopi</option> <option value="accessories">Accessories</option> </select>
+       </div><input type="text" id="product-image-input" placeholder="URL Gambar Produk" class="w-full px-4 py-2 border border-stone-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-stone-400 focus:border-transparent"> <input type="text" id="product-link-input" placeholder="Link Produk Shopee" class="w-full px-4 py-2 border border-stone-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-stone-400 focus:border-transparent"> <select id="product-badge-input" class="w-full px-4 py-2 border border-stone-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-stone-400 focus:border-transparent"> <option value="">Pilih Badge (opsional)</option> <option value="spaceKafe">Dipakai di SpaceKafe</option> <option value="barista">Rekomendasi Barista</option> <option value="bestValue">Best Value</option> <option value="beginner">Cocok untuk Pemula</option> </select> <label class="flex items-center gap-2 cursor-pointer"> <input type="checkbox" id="product-top-rec-input" class="w-4 h-4 accent-green-600"> <span class="text-sm text-stone-700">Jadikan Top Recommendation</span> </label> <button id="add-product-btn" class="w-full px-4 py-2 bg-green-600 text-white rounded-lg font-medium text-sm hover:bg-green-700 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg><span id="add-btn-text">Tambah Produk</span> </button>
+      </div>
+     </section><!-- Top Gear Recommendations -->
+     <section id="top-recommendations-section" class="hidden">
+      <div class="bg-gradient-to-br from-stone-800 to-stone-900 rounded-2xl p-6 shadow-lg border border-amber-400">
+       <div class="flex items-center gap-2.5 mb-6">
+        <svg class="w-6 h-6 text-amber-400" fill="currentColor" viewbox="0 0 24 24"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" />
+        </svg>
+        <h2 id="top-recommendations-title" class="text-lg font-bold text-amber-400 uppercase tracking-wider">Top Gear Recommendation</h2>
+       </div>
+       <div id="top-recommendations-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- Dynamically generated -->
+       </div>
+      </div>
+     </section><!-- Category Filter -->
+     <section class="bg-white rounded-2xl p-5 shadow-sm border border-stone-100">
+      <h3 class="text-sm font-semibold text-stone-600 uppercase tracking-wider mb-4">Filter Kategori</h3>
+      <div class="flex flex-wrap gap-2"><button class="category-filter-btn px-4 py-2 rounded-lg border-2 border-stone-800 bg-stone-800 text-white font-medium text-sm transition-all active" data-category="">Semua</button> <button class="category-filter-btn px-4 py-2 rounded-lg border-2 border-stone-200 text-stone-700 bg-transparent font-medium text-sm hover:border-stone-400 transition-all" data-category="grinder">Grinder</button> <button class="category-filter-btn px-4 py-2 rounded-lg border-2 border-stone-200 text-stone-700 bg-transparent font-medium text-sm hover:border-stone-400 transition-all" data-category="dripper">Dripper</button> <button class="category-filter-btn px-4 py-2 rounded-lg border-2 border-stone-200 text-stone-700 bg-transparent font-medium text-sm hover:border-stone-400 transition-all" data-category="kettle">Kettle</button> <button class="category-filter-btn px-4 py-2 rounded-lg border-2 border-stone-200 text-stone-700 bg-transparent font-medium text-sm hover:border-stone-400 transition-all" data-category="timbangan">Timbangan</button> <button class="category-filter-btn px-4 py-2 rounded-lg border-2 border-stone-200 text-stone-700 bg-transparent font-medium text-sm hover:border-stone-400 transition-all" data-category="filter">Filter</button> <button class="category-filter-btn px-4 py-2 rounded-lg border-2 border-stone-200 text-stone-700 bg-transparent font-medium text-sm hover:border-stone-400 transition-all" data-category="server">Server</button> <button class="category-filter-btn px-4 py-2 rounded-lg border-2 border-stone-200 text-stone-700 bg-transparent font-medium text-sm hover:border-stone-400 transition-all" data-category="accessories">Accessories</button>
+      </div>
+     </section><!-- Products Grid -->
+     <section class="bg-white rounded-2xl p-5 shadow-sm border border-stone-100">
+      <h2 id="gear-section-title" class="text-sm font-semibold text-stone-600 uppercase tracking-wider mb-6">Rekomendasi Alat Kopi</h2>
+      <div id="gear-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+       <!-- Dynamically generated -->
+      </div>
+      <div id="empty-gear-state" class="text-center py-12">
+       <svg class="w-16 h-16 text-stone-300 mx-auto mb-3" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+       </svg>
+       <p class="text-stone-400 text-sm">Belum ada produk. Mulai tambahkan rekomendasi alat kopi!</p>
+      </div>
+     </section>
+    </div><!-- Footer -->
+    <footer class="bg-white border-t border-stone-200 py-4 mt-6">
+     <div class="max-w-4xl mx-auto px-4 text-center">
+      <p class="text-xs text-stone-400">Made with care by SpaceKafe Team</p>
+     </div>
+    </footer>
+   </main>
+  </div>
+  <script>
+    // Data SDK Handler
+    let allProducts = [];
+    let currentFilter = '';
+    const categoryNames = {
+      'grinder': 'Grinder',
+      'dripper': 'Dripper',
+      'kettle': 'Kettle',
+      'timbangan': 'Timbangan Kopi',
+      'filter': 'Filter Paper',
+      'server': 'Server Kopi',
+      'accessories': 'Accessories'
+    };
+
+    const badgeColors = {
+      'spaceKafe': { bg: 'bg-blue-100', text: 'text-blue-800', label: 'Dipakai di SpaceKafe' },
+      'barista': { bg: 'bg-purple-100', text: 'text-purple-800', label: 'Rekomendasi Barista' },
+      'bestValue': { bg: 'bg-green-100', text: 'text-green-800', label: 'Best Value' },
+      'beginner': { bg: 'bg-orange-100', text: 'text-orange-800', label: 'Cocok untuk Pemula' }
+    };
+
+    const dataHandler = {
+      onDataChanged(data) {
+        allProducts = data || [];
+        renderFilteredProducts();
+        updateTopRecommendationsSection();
+      }
+    };
+
+    // Initialize Data SDK
+    async function initDataSDK() {
+      const result = await window.dataSdk.init(dataHandler);
+      if (!result.isOk) {
+        console.error('Failed to init data SDK');
+      }
+    }
+
+    // Render product card
+    function createProductCard(product, isTopRec = false) {
+      const badge = product.product_badge ? badgeColors[product.product_badge] : null;
+      const categoryLabel = categoryNames[product.product_category] || 'Uncategorized';
+
+      if (isTopRec) {
+        return `
+          <div class="group relative fade-in">
+            <div class="bg-gradient-to-br from-stone-700 to-stone-800 rounded-xl border border-stone-600 hover:border-amber-400 hover:shadow-xl transition-all h-full flex flex-col overflow-hidden">
+              <div class="bg-gradient-to-r from-amber-400 to-amber-500 px-3 py-2 flex items-center gap-1.5 justify-center">
+                <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" /></svg>
+                <span class="text-xs font-bold text-white">TOP PICK</span>
+              </div>
+              <div class="w-full h-48 flex items-center justify-center bg-stone-600 overflow-hidden relative">
+                ${product.product_image ? `
+                  <img src="${product.product_image}" alt="${product.product_name}" class="w-full h-full object-cover" loading="lazy" onerror="this.style.display='none'; this.parentElement.innerHTML='<svg class=\"w-20 h-20 text-stone-500\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\" d=\"M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4\" /></svg>'">
+                ` : `
+                  <svg class="w-20 h-20 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                  </svg>
+                `}
+                ${badge ? `<div class="absolute top-3 right-3 ${badge.bg} ${badge.text} px-2.5 py-1 rounded-full text-xs font-bold">${badge.label}</div>` : ''}
+              </div>
+              <div class="flex-1 p-5 flex flex-col">
+                <h3 class="font-bold text-white mb-2 text-sm line-clamp-2 flex-1">${product.product_name}</h3>
+                ${product.product_price ? `<p class="text-sm font-bold text-amber-400 mb-4">${product.product_price}</p>` : '<div class="mb-4"></div>'}
+                <a href="${product.product_link}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 text-xs font-bold text-stone-900 bg-amber-400 hover:bg-amber-300 transition-colors px-3 py-3 rounded-lg">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z" />
+                  </svg>
+                  Beli di Shopee
+                </a>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        return `
+          <div class="group relative fade-in h-full">
+            <div class="bg-white rounded-xl border border-stone-200 hover:border-stone-400 hover:shadow-lg transition-all h-full flex flex-col overflow-hidden">
+              <div class="px-3 py-1.5 text-xs font-medium text-stone-600 bg-stone-50 border-b border-stone-100">${categoryLabel}</div>
+              <div class="w-full h-40 flex items-center justify-center bg-gradient-to-br from-stone-100 to-stone-50 overflow-hidden relative">
+                ${product.product_image ? `
+                  <img src="${product.product_image}" alt="${product.product_name}" class="w-full h-full object-cover" loading="lazy" onerror="this.style.display='none'; this.parentElement.innerHTML='<svg class=\"w-16 h-16 text-stone-300\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\" d=\"M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4\" /></svg>'">
+                ` : `
+                  <svg class="w-16 h-16 text-stone-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                  </svg>
+                `}
+                ${badge ? `<div class="absolute top-2 right-2 ${badge.bg} ${badge.text} px-2 py-1 rounded-full text-xs font-semibold">${badge.label}</div>` : ''}
+              </div>
+              <div class="flex-1 p-4 flex flex-col">
+                <h3 class="font-semibold text-stone-800 mb-1 text-sm line-clamp-2 flex-1">${product.product_name}</h3>
+                ${product.product_price ? `<p class="text-sm font-bold text-green-600 mb-3">${product.product_price}</p>` : '<div class="mb-3"></div>'}
+                <div class="space-y-2 mt-auto">
+                  <a href="${product.product_link}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 text-xs font-semibold text-white bg-green-600 hover:bg-green-700 transition-colors px-3 py-2.5 rounded-lg">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z" />
+                    </svg>
+                    Beli di Shopee
+                  </a>
+                  <div class="flex gap-2">
+                    <button onclick="editProduct('${product.__backendId}')" class="flex-1 text-xs font-semibold text-stone-700 bg-stone-100 hover:bg-stone-200 transition-colors px-2 py-2 rounded-lg">Edit</button>
+                    <button onclick="confirmDelete('${product.__backendId}')" class="flex-1 text-xs font-semibold text-white bg-red-500 hover:bg-red-600 transition-colors px-2 py-2 rounded-lg">Hapus</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // Render gear products based on filter
+    function renderFilteredProducts() {
+      const grid = document.getElementById('gear-grid');
+      const emptyState = document.getElementById('empty-gear-state');
+      
+      const filtered = currentFilter ? allProducts.filter(p => p.product_category === currentFilter && !p.is_top_recommendation) : allProducts.filter(p => !p.is_top_recommendation);
+
+      if (!filtered || filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = filtered.map(product => createProductCard(product)).join('');
+    }
+
+    // Update top recommendations
+    function updateTopRecommendationsSection() {
+      const topRecs = allProducts.filter(p => p.is_top_recommendation);
+      const section = document.getElementById('top-recommendations-section');
+      const grid = document.getElementById('top-recommendations-grid');
+
+      if (topRecs.length === 0) {
+        section.classList.add('hidden');
+        return;
+      }
+
+      section.classList.remove('hidden');
+      grid.innerHTML = topRecs.map(product => createProductCard(product, true)).join('');
+    }
+
+    // Add/Edit Product
+    let editingProductId = null;
+
+    async function addProduct(productData) {
+      const btn = document.getElementById('add-product-btn');
+      const btnText = document.getElementById('add-btn-text');
+      
+      if (!productData.product_name || !productData.product_link) {
+        alert('Nama produk dan link tidak boleh kosong!');
+        return;
+      }
+
+      if (!productData.product_category) {
+        alert('Pilih kategori produk!');
+        return;
+      }
+
+      btn.disabled = true;
+      btnText.textContent = 'Menyimpan...';
+
+      try {
+        const result = editingProductId 
+          ? await window.dataSdk.update({ ...productData, __backendId: editingProductId })
+          : await window.dataSdk.create(productData);
+
+        if (result.isOk) {
+          clearProductForm();
+          editingProductId = null;
+          btnText.textContent = 'Tambah Produk';
+        }
+      } catch (error) {
+        console.error('Error:', error);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function clearProductForm() {
+      document.getElementById('product-name-input').value = '';
+      document.getElementById('product-price-input').value = '';
+      document.getElementById('product-image-input').value = '';
+      document.getElementById('product-link-input').value = '';
+      document.getElementById('product-category-input').value = '';
+      document.getElementById('product-badge-input').value = '';
+      document.getElementById('product-top-rec-input').checked = false;
+    }
+
+    function editProduct(id) {
+      const product = allProducts.find(p => p.__backendId === id);
+      if (!product) return;
+
+      document.getElementById('product-name-input').value = product.product_name || '';
+      document.getElementById('product-price-input').value = product.product_price || '';
+      document.getElementById('product-image-input').value = product.product_image || '';
+      document.getElementById('product-link-input').value = product.product_link || '';
+      document.getElementById('product-category-input').value = product.product_category || '';
+      document.getElementById('product-badge-input').value = product.product_badge || '';
+      document.getElementById('product-top-rec-input').checked = product.is_top_recommendation || false;
+      
+      editingProductId = id;
+      document.getElementById('add-btn-text').textContent = 'Update Produk';
+    }
+
+    let deleteConfirmId = null;
+    async function confirmDelete(id) {
+      const product = allProducts.find(p => p.__backendId === id);
+      if (!product) return;
+
+      const deleteBtn = event.target;
+      if (deleteConfirmId === id) {
+        try {
+          deleteBtn.disabled = true;
+          const result = await window.dataSdk.delete(product);
+          if (!result.isOk) {
+            alert('Gagal menghapus produk');
+            deleteBtn.disabled = false;
+          }
+        } catch (error) {
+          console.error('Error:', error);
+          deleteBtn.disabled = false;
+        }
+        deleteConfirmId = null;
+      } else {
+        deleteConfirmId = id;
+        deleteBtn.textContent = 'Yakin?';
+        setTimeout(() => {
+          deleteBtn.textContent = 'Hapus';
+          deleteConfirmId = null;
+        }, 3000);
+      }
+    }
+
+    // Bulk Import from Shopee
+    document.getElementById('bulk-import-btn').addEventListener('click', async () => {
+      const textarea = document.getElementById('bulk-import-textarea');
+      const links = textarea.value.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+      
+      if (links.length === 0) {
+        alert('Masukkan minimal satu link Shopee');
+        return;
+      }
+
+      const btn = document.getElementById('bulk-import-btn');
+      const status = document.getElementById('bulk-import-status');
+      const btnText = document.getElementById('bulk-btn-text');
+
+      btn.disabled = true;
+      btnText.textContent = `Importing (0/${links.length})`;
+      status.classList.remove('hidden');
+      status.textContent = '⏳ Mengimport produk...';
+      status.className = 'text-xs mt-2 text-stone-600';
+
+      let imported = 0;
+      for (let link of links) {
+        try {
+          const urlObj = new URL(link);
+          const pathname = urlObj.pathname;
+          const parts = pathname.split('-');
+          const productId = parts[parts.length - 1];
+          
+          if (productId && productId.length >= 3) {
+            const productName = pathname.split('-').slice(0, -1).join(' ').replace(/\//g, '').replace(/\d+/g, '').trim() || 'Produk Shopee';
+            
+            const result = await window.dataSdk.create({
+              product_name: productName,
+              product_link: link,
+              product_price: '',
+              product_image: '',
+              product_category: 'accessories',
+              product_badge: '',
+              is_top_recommendation: false
+            });
+
+            if (result.isOk) {
+              imported++;
+            }
+          }
+        } catch (error) {
+          console.error('Error importing:', error);
+        }
+
+        btnText.textContent = `Importing (${imported}/${links.length})`;
+      }
+
+      status.textContent = `✓ Berhasil import ${imported}/${links.length} produk!`;
+      status.className = 'text-xs mt-2 text-green-600';
+      textarea.value = '';
+      
+      btn.disabled = false;
+      btnText.textContent = 'Import Semua';
+    });
+
+    document.getElementById('clear-import-btn').addEventListener('click', () => {
+      document.getElementById('bulk-import-textarea').value = '';
+      document.getElementById('bulk-import-status').classList.add('hidden');
+    });
+
+    // Add product button
+    document.getElementById('add-product-btn').addEventListener('click', () => {
+      const productData = {
+        product_name: document.getElementById('product-name-input').value.trim(),
+        product_price: document.getElementById('product-price-input').value.trim(),
+        product_image: document.getElementById('product-image-input').value.trim(),
+        product_link: document.getElementById('product-link-input').value.trim(),
+        product_category: document.getElementById('product-category-input').value.trim(),
+        product_badge: document.getElementById('product-badge-input').value.trim(),
+        is_top_recommendation: document.getElementById('product-top-rec-input').checked
+      };
+
+      addProduct(productData);
+    });
+
+    // Category filter
+    document.querySelectorAll('.category-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.category-filter-btn').forEach(b => {
+          b.classList.remove('active', 'border-stone-800', 'bg-stone-800', 'text-white');
+          b.classList.add('border-stone-200', 'text-stone-700', 'bg-transparent');
+        });
+        btn.classList.add('active', 'border-stone-800', 'bg-stone-800', 'text-white');
+        btn.classList.remove('border-stone-200', 'text-stone-700', 'bg-transparent');
+        
+        currentFilter = btn.dataset.category;
+        renderFilteredProducts();
+      });
+    });
+
+    // Tab switching
+    function setupTabs() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tabName = btn.dataset.tab;
+          
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            b.classList.remove('active', 'text-stone-600', 'border-stone-800');
+            b.classList.add('text-stone-400', 'border-transparent');
+          });
+          btn.classList.add('active', 'text-stone-600', 'border-stone-800');
+          btn.classList.remove('text-stone-400', 'border-transparent');
+
+          document.querySelectorAll('.tab-content').forEach(tab => tab.classList.add('hidden'));
+          document.getElementById(tabName + '-tab').classList.remove('hidden');
+        });
+      });
+    }
+
+    // Brewing logic
+    const defaultConfig = {
+      app_title: 'SpaceKafe',
+      tagline: 'Brewing Assistant',
+      recipe_section_title: 'Rekomendasi Brew dari SpaceKafe',
+      gear_section_title: 'Rekomendasi Alat Kopi',
+      top_recommendations_title: 'Top Gear Recommendation'
+    };
+
+    let state = {
+      method: 'v60',
+      dose: 15,
+      ratio: 15,
+      roast: 'medium'
+    };
+
+    const methodParams = {
+      v60: { name: 'V60', grind: 'Medium-Fine', time: '2:30 - 3:00', pours: 4 },
+      kalita: { name: 'Kalita Wave', grind: 'Medium', time: '2:45 - 3:15', pours: 3 },
+      tubruk: { name: 'Tubruk', grind: 'Fine', time: '4:00 - 5:00', pours: 1 },
+      frenchpress: { name: 'French Press', grind: 'Coarse', time: '4:00', pours: 1 },
+      aeropress: { name: 'Aeropress', grind: 'Fine-Medium', time: '1:30 - 2:00', pours: 2 }
+    };
+
+    const tempByRoast = {
+      light: 96,
+      medium: 93,
+      dark: 88
+    };
+
+    function calculateParams() {
+      const totalWater = state.dose * state.ratio;
+      const bloomWater = state.dose * 3;
+      const temp = tempByRoast[state.roast];
+      const method = methodParams[state.method];
+      
+      return {
+        totalWater,
+        bloomWater,
+        temp,
+        grind: method.grind,
+        time: method.time,
+        methodName: method.name,
+        pours: method.pours
+      };
+    }
+
+    function generatePouringSchedule(params) {
+      const { totalWater, bloomWater, pours, methodName } = params;
+      const remainingWater = totalWater - bloomWater;
+      const schedule = [];
+
+      if (state.method === 'tubruk') {
+        schedule.push({
+          step: 1,
+          time: '0:00',
+          water: totalWater,
+          total: totalWater,
+          action: 'Tuang semua air langsung'
+        });
+      } else if (state.method === 'frenchpress') {
+        schedule.push({
+          step: 1,
+          time: '0:00',
+          water: totalWater,
+          total: totalWater,
+          action: 'Tuang semua air, aduk perlahan, tutup'
+        });
+      } else if (state.method === 'aeropress') {
+        schedule.push({
+          step: 1,
+          time: '0:00',
+          water: bloomWater,
+          total: bloomWater,
+          action: 'Bloom, aduk 3x'
+        });
+        schedule.push({
+          step: 2,
+          time: '0:30',
+          water: remainingWater,
+          total: totalWater,
+          action: 'Tuang sisa air, press di 1:30'
+        });
+      } else {
+        schedule.push({
+          step: 1,
+          time: '0:00',
+          water: bloomWater,
+          total: bloomWater,
+          action: 'Bloom - putar spiral dari tengah'
+        });
+
+        let cumulative = bloomWater;
+        const intervals = state.method === 'v60' ? ['0:45', '1:15', '1:45'] : ['0:45', '1:30'];
+        
+        for (let i = 0; i < pours - 1; i++) {
+          const water = i === pours - 2 ? totalWater - cumulative : Math.round(remainingWater / (pours - 1));
+          cumulative += water;
+          schedule.push({
+            step: i + 2,
+            time: intervals[i] || `${Math.floor((45 + (i + 1) * 30) / 60)}:${String((45 + (i + 1) * 30) % 60).padStart(2, '0')}`,
+            water: water,
+            total: cumulative,
+            action: i === pours - 2 ? 'Pour terakhir - perlahan' : 'Pour melingkar - stabil'
+          });
+        }
+      }
+
+      return schedule;
+    }
+
+    function updateDisplay() {
+      const params = calculateParams();
+      const schedule = generatePouringSchedule(params);
+
+      document.getElementById('result-water').textContent = params.totalWater;
+      document.getElementById('result-bloom').textContent = params.bloomWater;
+      document.getElementById('result-temp').textContent = params.temp;
+      document.getElementById('result-grind').textContent = params.grind;
+      document.getElementById('result-time').textContent = params.time;
+
+      document.getElementById('card-method').textContent = params.methodName;
+      document.getElementById('card-dose').textContent = state.dose + 'g';
+      document.getElementById('card-ratio').textContent = '1:' + state.ratio;
+      document.getElementById('card-water').textContent = params.totalWater + 'ml';
+      document.getElementById('card-grind').textContent = params.grind;
+      document.getElementById('card-temp').textContent = params.temp + '°C';
+      document.getElementById('card-bloom').textContent = params.bloomWater + 'ml';
+      document.getElementById('card-time').textContent = params.time.replace(' - ', '-');
+
+      const scheduleContainer = document.getElementById('pouring-schedule');
+      scheduleContainer.innerHTML = schedule.map(step => `
+        <div class="pour-step fade-in">
+          <div class="pour-dot">${step.step}</div>
+          <div class="bg-stone-50 rounded-xl p-3 border border-stone-100">
+            <div class="flex justify-between items-start mb-1">
+              <span class="mono text-sm font-bold text-stone-700">${step.time}</span>
+              <span class="mono text-sm font-semibold text-stone-600">+${step.water}ml → ${step.total}ml</span>
+            </div>
+            <p class="text-xs text-stone-500">${step.action}</p>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('dose-value').textContent = state.dose;
+      document.getElementById('ratio-value').textContent = state.ratio;
+    }
+
+    function setupEventListeners() {
+      document.querySelectorAll('.method-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.method-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.method = btn.dataset.method;
+          updateDisplay();
+        });
+      });
+
+      document.querySelectorAll('.roast-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.roast-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.roast = btn.dataset.roast;
+          updateDisplay();
+        });
+      });
+
+      document.getElementById('dose-slider').addEventListener('input', (e) => {
+        state.dose = parseInt(e.target.value);
+        updateDisplay();
+      });
+
+      document.getElementById('ratio-slider').addEventListener('input', (e) => {
+        state.ratio = parseInt(e.target.value);
+        updateDisplay();
+      });
+    }
+
+    async function onConfigChange(config) {
+      document.getElementById('app-title').textContent = config.app_title || defaultConfig.app_title;
+      document.getElementById('tagline').textContent = config.tagline || defaultConfig.tagline;
+      document.getElementById('recipe-section-title').textContent = config.recipe_section_title || defaultConfig.recipe_section_title;
+      document.getElementById('gear-section-title').textContent = config.gear_section_title || defaultConfig.gear_section_title;
+      document.getElementById('top-recommendations-title').textContent = config.top_recommendations_title || defaultConfig.top_recommendations_title;
+    }
+
+    function mapToCapabilities(config) {
+      return {
+        recolorables: [],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      };
+    }
+
+    function mapToEditPanelValues(config) {
+      return new Map([
+        ['app_title', config.app_title || defaultConfig.app_title],
+        ['tagline', config.tagline || defaultConfig.tagline],
+        ['recipe_section_title', config.recipe_section_title || defaultConfig.recipe_section_title],
+        ['gear_section_title', config.gear_section_title || defaultConfig.gear_section_title],
+        ['top_recommendations_title', config.top_recommendations_title || defaultConfig.top_recommendations_title]
+      ]);
+    }
+
+    // Initialize all
+    async function init() {
+      await initDataSDK();
+      
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange,
+          mapToCapabilities,
+          mapToEditPanelValues
+        });
+      }
+
+      setupEventListeners();
+      setupTabs();
+      updateDisplay();
+    }
+
+    init();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9dcd0e40f6790ce9',t:'MTc3MzU5MzgzMC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
